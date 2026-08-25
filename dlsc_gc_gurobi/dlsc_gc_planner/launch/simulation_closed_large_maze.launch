@@ -1,0 +1,194 @@
+<!-- LSC planner in a generated closed large maze. -->
+
+<launch>
+<!-- Parameters -->
+  <!-- Mission -->
+  <arg name="mission" default="closed_large_maze/current.json"/>
+  <arg name="experiment" default="false" />
+  <arg name="patrol" default="false"/>
+  <arg name="max_noise" default="0.0"/>
+  <arg name="rosbag" default="false" />
+
+  <!-- Map -->
+  <arg name="use_octomap" default="true"/>
+  <arg name="world_file_name" default="closed_large_maze/current.csv"/>
+  <arg name="world_use_global_map" default="true"/>
+  <arg name="world_frame_id" default="world"/>
+  <arg name="world_resolution" default="0.1"/>
+
+  <!-- Closed large maze task -->
+  <arg name="maze_seed" default="-1"/> <!-- -1: new random task every launch; non-negative: deterministic -->
+  <arg name="maze_cols" default="12"/>
+  <arg name="maze_rows" default="10"/>
+  <arg name="agent_count" default="10"/>
+  <arg name="maze_cell_size" default="0.5"/>
+  <arg name="maze_extra_open_ratio" default="0.08"/>
+  <arg name="maze_min_goal_distance" default="18"/>
+  <arg name="agent_z" default="1.0"/>
+  <arg name="wall_center_z" default="1.25"/>
+  <arg name="wall_height" default="2.5"/>
+
+  <!-- Priority model -->
+  <arg name="priority_model" default="distance"/>
+  <arg name="priority_w_space" default="-0.4"/>
+  <arg name="priority_w_effort" default="0.3"/>
+  <arg name="priority_w_detour" default="0.3"/>
+  <arg name="priority_accessibility_radius" default="2.0"/>
+  <arg name="priority_retreat_distance" default="2.0"/>
+  <arg name="priority_detour_conflict_radius" default="1.0"/>
+  <arg name="priority_interaction_distance" default="2.2"/>
+  <arg name="priority_lateral_sidestep_length" default="1.2"/>
+  <arg name="priority_forward_lookahead_distance" default="2.4"/>
+  <arg name="priority_max_step_motion_length" default="0.9"/>
+  <arg name="priority_max_consecutive_qp_failures" default="6"/>
+
+  <!-- Visualization -->
+  <arg name="rviz" default="true" />
+  <arg name="log_solver" default="false" />
+  <arg name="log_vis" default="true" />
+  <arg name="show_feasible_region" default="false" />
+
+  <!-- Save result -->
+  <arg name="save_result_csv" default="true" />
+
+  <!-- Replay -->
+  <arg name="replay" default="false" />
+  <arg name="replay_file_name" default="demo_LSC_10agents.csv" />
+
+<!-- Nodes -->
+  <node pkg="rviz" type="rviz" name="rviz"
+        args="-d $(find dlsc_gc_planner)/launch/rviz_config/multi_config.rviz" if="$(arg rviz)" />
+
+  <node pkg="dlsc_gc_planner" type="multi_sync_simulator_node" name="multi_sync_simulator_node" output="screen"
+        launch-prefix="$(find dlsc_gc_planner)/scripts/run_with_closed_large_maze_task.py
+                       --generator $(find dlsc_gc_planner)/scripts/generate_closed_large_maze_task.py
+                       --world-output $(find dlsc_gc_planner)/world/$(arg world_file_name)
+                       --mission-output $(find dlsc_gc_planner)/missions/$(arg mission)
+                       --seed $(arg maze_seed)
+                       --cols $(arg maze_cols)
+                       --rows $(arg maze_rows)
+                       --agents $(arg agent_count)
+                       --cell-size $(arg maze_cell_size)
+                       --extra-open-ratio $(arg maze_extra_open_ratio)
+                       --min-goal-distance $(arg maze_min_goal_distance)
+                       --agent-z $(arg agent_z)
+                       --wall-center-z $(arg wall_center_z)
+                       --wall-height $(arg wall_height)
+                       --">
+    <param name="/use_sim_time" value="true"/>
+    <param name="mission" value="$(arg mission)" />
+    <param name="log_solver" value="$(arg log_solver)" />
+    <param name="log_vis" value="$(arg log_vis)" />
+
+    <!-- Planner mode -->
+    <param name="mode/planner" value="dlsc_gc" />
+    <param name="mode/goal" value="grid_based_planner" />
+    <param name="mode/mapf" value="pibt" />
+
+    <!-- Communication -->
+    <param name="communication/range" value="3" />
+
+    <!-- World -->
+    <param name="world/frame_id" value="$(arg world_frame_id)" />
+    <param name="world/file_name" value="$(arg world_file_name)" />
+    <param name="world/dimension" value="2" />
+    <param name="world/use_octomap" value="$(arg use_octomap)" />
+    <param name="world/use_global_map" value="$(arg world_use_global_map)" />
+    <param name="world/resolution" value="$(arg world_resolution)" />
+    <param name="world/z_2d" value="$(arg agent_z)" />
+
+    <!-- Multisim setting -->
+    <param name="multisim/experiment" value="$(arg experiment)"/>
+    <param name="multisim/planning_rate" value="-1"/>
+    <param name="multisim/time_step" value="0.2" />
+    <param name="multisim/experiment" value="$(arg experiment)"/>
+    <param name="multisim/patrol" value="$(arg patrol)"/>
+    <param name="multisim/max_noise" value="$(arg max_noise)" />
+    <param name="multisim/max_planner_iteration" value="1500" />
+    <param name="multisim/save_result" value="$(arg save_result_csv)" />
+    <param name="multisim/save_mission" value="false" />
+    <param name="multisim/replay" value="$(arg replay)" />
+    <param name="multisim/replay_file_name" value="$(arg replay_file_name)" />
+    <param name="multisim/replay_time_limit" value="-1" />
+    <param name="multisim/record_time_step" value="0.1" />
+    <param name="multisim/show_feasible_region" value="$(arg show_feasible_region)" />
+
+    <!-- Trajectory representation -->
+    <param name="traj/dt" value="0.2" />
+    <param name="traj/M" value="10" />
+    <param name="traj/n" value="5" />
+    <param name="traj/phi" value="3" />
+    <param name="traj/phi_n" value="1" />
+
+    <!-- Trajectory optimization -->
+    <param name="opt/control_input_weight" value="0.01" />
+    <param name="opt/terminal_weight" value="1" />
+    <param name="opt/slack_collision_weight" value="1" />
+
+    <!-- Grid-based planner -->
+    <param name="grid/resolution" value="$(arg maze_cell_size)" />
+    <param name="grid/safe_distance" value="4" />
+
+    <!-- Goal -->
+    <param name="plan/goal_threshold" value="0.1" />
+    <param name="plan/priority_agent_distance" value="0.4" />
+    <param name="plan/priority_obs_distance" value="1.0" />
+    <param name="plan/priority_goal_threshold" value="0.6" />
+    <param name="plan/reset_threshold" value="0.5" />
+    <param name="plan/slack_threshold" value="0.1" />
+
+    <!-- Priority model -->
+    <param name="priority/model" value="$(arg priority_model)"/>
+    <param name="priority/w_space" value="$(arg priority_w_space)"/>
+    <param name="priority/w_effort" value="$(arg priority_w_effort)"/>
+    <param name="priority/w_detour" value="$(arg priority_w_detour)"/>
+    <param name="priority/accessibility_radius" value="$(arg priority_accessibility_radius)"/>
+    <param name="priority/retreat_distance" value="$(arg priority_retreat_distance)"/>
+    <param name="priority/detour_conflict_radius" value="$(arg priority_detour_conflict_radius)"/>
+    <param name="priority/interaction_distance" value="$(arg priority_interaction_distance)"/>
+    <param name="priority/lateral_sidestep_length" value="$(arg priority_lateral_sidestep_length)"/>
+    <param name="priority/forward_lookahead_distance" value="$(arg priority_forward_lookahead_distance)"/>
+    <param name="priority/max_step_motion_length" value="$(arg priority_max_step_motion_length)"/>
+    <param name="priority/max_consecutive_qp_failures" value="$(arg priority_max_consecutive_qp_failures)"/>
+
+    <!-- Obstacle -->
+    <param name="obs/uncertainty_horizon" value="1.0" />
+    <param name="obs/duration" value="30" />
+
+    <!-- Parameters for experiment -->
+    <param name="landing_time" value="3.0" />
+  </node>
+
+  <node pkg="rosbag" type="record" name="rosbag_recorder" output="screen" if="$(arg rosbag)"
+        args="-o $(find dlsc_gc_planner)/log/rosbag
+              /tf
+              /world_boundary
+              /collision_model
+              /obstacle_collision_model
+              /agent_trajectories_history
+              /obstacle_trajectories_history
+              /desired_trajs_vis
+              /start_goal_points
+              /collision_alert
+              /cmd_full_state_vis
+              /obs_pred_traj_vis
+              /agent_velocities_x
+              /agent_velocities_y
+              /agent_velocities_z
+              /agent_accelerations_x
+              /agent_accelerations_y
+              /agent_accelerations_z
+              /agent_vel_limits
+              /agent_acc_limits
+              /mav0/feasible_region
+              /mav1/feasible_region
+              /mav2/feasible_region
+              /mav3/feasible_region
+              /mav4/feasible_region
+              /mav5/feasible_region
+              /mav6/feasible_region
+              /mav7/feasible_region
+              /mav8/feasible_region
+              /mav9/feasible_region
+              /grid_path_vis"/>
+</launch>

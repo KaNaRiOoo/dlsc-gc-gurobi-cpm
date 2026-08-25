@@ -1,0 +1,48 @@
+<!-- 20m x 20m square random closed-maze scalability task. -->
+
+<launch>
+  <arg name="seed" default="1"/>
+  <arg name="priority_model" default="cpm"/>
+  <arg name="agents" default="10"/>
+
+  <!-- Square maze: generated grid width is 2 * cols + 1, so 39 * cell_size = 20m. -->
+  <arg name="maze_cols" default="19"/>
+  <arg name="maze_rows" default="19"/>
+  <arg name="cell_size" default="0.5128205128205128"/>
+  <arg name="wide_ratio" default="0.20"/>
+  <arg name="extra_wide_ratio" default="0.03"/>
+  <arg name="extra_open_ratio" default="0.05"/>
+  <arg name="min_goal_distance" default="34"/>
+  <arg name="min_spawn_separation" default="3"/>
+
+  <arg name="mission_file" default="square_scalability_maze/current.json"/>
+  <arg name="world_file" default="square_scalability_maze/current.csv"/>
+  <arg name="rviz" default="true"/>
+  <arg name="log_vis" default="true"/>
+  <arg name="save_result_csv" default="true"/>
+  <arg name="max_planner_iteration" default="3200"/>
+  <arg name="time_step" default="0.15"/>
+  <arg name="goal_threshold" default="0.45"/>
+
+  <include file="$(dirname)/simulation_random_closed_special_maze.launch">
+    <arg name="seed" value="$(arg seed)"/>
+    <arg name="priority_model" value="$(arg priority_model)"/>
+    <arg name="agents" value="$(arg agents)"/>
+    <arg name="maze_cols" value="$(arg maze_cols)"/>
+    <arg name="maze_rows" value="$(arg maze_rows)"/>
+    <arg name="cell_size" value="$(arg cell_size)"/>
+    <arg name="wide_ratio" value="$(arg wide_ratio)"/>
+    <arg name="extra_wide_ratio" value="$(arg extra_wide_ratio)"/>
+    <arg name="extra_open_ratio" value="$(arg extra_open_ratio)"/>
+    <arg name="min_goal_distance" value="$(arg min_goal_distance)"/>
+    <arg name="min_spawn_separation" value="$(arg min_spawn_separation)"/>
+    <arg name="mission_file" value="$(arg mission_file)"/>
+    <arg name="world_file" value="$(arg world_file)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="log_vis" value="$(arg log_vis)"/>
+    <arg name="save_result_csv" value="$(arg save_result_csv)"/>
+    <arg name="max_planner_iteration" value="$(arg max_planner_iteration)"/>
+    <arg name="time_step" value="$(arg time_step)"/>
+    <arg name="goal_threshold" value="$(arg goal_threshold)"/>
+  </include>
+</launch>

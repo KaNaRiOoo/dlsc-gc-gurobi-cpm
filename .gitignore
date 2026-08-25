@@ -1,0 +1,21 @@
+# Generated experiment outputs
+**/log/
+*.csv
+*.gif
+*.xlsx
+*.xls
+*.pdf
+
+# ROS/CMake build products
+**/build/
+**/devel/
+**/install/
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+
+# Local agent/tool state
+.agents/
+.codex/
+.flatpak-builder/

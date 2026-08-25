@@ -1,0 +1,91 @@
+<!-- LSC planner in a generated closed maze with mixed narrow/wide corridors. -->
+
+<launch>
+  <arg name="seed" default="-1"/>
+  <arg name="priority_model" default="distance"/>
+  <arg name="agents" default="10"/>
+  <arg name="maze_cols" default="18"/>
+  <arg name="maze_rows" default="14"/>
+  <arg name="cell_size" default="0.5"/>
+  <arg name="wide_ratio" default="0.14"/>
+  <arg name="extra_wide_ratio" default="0.01"/>
+  <arg name="extra_open_ratio" default="0.03"/>
+  <arg name="min_goal_distance" default="36"/>
+  <arg name="min_spawn_separation" default="4"/>
+  <arg name="agent_z" default="1.0"/>
+  <arg name="wall_center_z" default="1.25"/>
+  <arg name="wall_height" default="2.5"/>
+
+  <arg name="mission_file" default="random_closed_special_maze/current.json"/>
+  <arg name="world_file" default="random_closed_special_maze/current.csv"/>
+  <arg name="rviz" default="false"/>
+  <arg name="log_vis" default="$(arg rviz)"/>
+  <arg name="save_result_csv" default="true"/>
+  <arg name="max_planner_iteration" default="2200"/>
+  <arg name="time_step" default="0.15"/>
+  <arg name="goal_threshold" default="0.45"/>
+  <arg name="control_input_weight" default="0.01"/>
+  <arg name="terminal_weight" default="1.0"/>
+
+  <arg name="priority_w_space" default="-0.4"/>
+  <arg name="priority_w_effort" default="0.3"/>
+  <arg name="priority_w_detour" default="0.3"/>
+  <arg name="priority_accessibility_radius" default="2.0"/>
+  <arg name="priority_retreat_distance" default="2.0"/>
+  <arg name="priority_detour_conflict_radius" default="1.0"/>
+  <arg name="priority_interaction_distance" default="2.2"/>
+  <arg name="priority_lateral_sidestep_length" default="1.2"/>
+  <arg name="priority_forward_lookahead_distance" default="2.4"/>
+  <arg name="priority_max_step_motion_length" default="0.9"/>
+  <arg name="priority_max_consecutive_qp_failures" default="6"/>
+
+  <param name="/random_closed_special_maze_generation_info"
+         command="$(dirname)/../scripts/generate_random_closed_special_maze.py
+                  --seed $(arg seed)
+                  --cols $(arg maze_cols)
+                  --rows $(arg maze_rows)
+                  --agents $(arg agents)
+                  --cell-size $(arg cell_size)
+                  --wide-ratio $(arg wide_ratio)
+                  --extra-wide-ratio $(arg extra_wide_ratio)
+                  --extra-open-ratio $(arg extra_open_ratio)
+                  --min-goal-distance $(arg min_goal_distance)
+                  --min-spawn-separation $(arg min_spawn_separation)
+                  --agent-z $(arg agent_z)
+                  --wall-center-z $(arg wall_center_z)
+                  --wall-height $(arg wall_height)
+                  --world-output $(dirname)/../world/$(arg world_file)
+                  --mission-output $(dirname)/../missions/$(arg mission_file)" />
+
+  <include file="$(dirname)/simulation.launch">
+    <arg name="mission" value="$(arg mission_file)"/>
+    <arg name="world_file_name" value="$(arg world_file)"/>
+    <arg name="rviz" value="$(arg rviz)"/>
+    <arg name="save_result_csv" value="$(arg save_result_csv)"/>
+    <arg name="log_vis" value="$(arg log_vis)"/>
+  </include>
+
+  <group ns="multi_sync_simulator_node">
+    <param name="priority/model" value="$(arg priority_model)"/>
+    <param name="priority/w_space" value="$(arg priority_w_space)"/>
+    <param name="priority/w_effort" value="$(arg priority_w_effort)"/>
+    <param name="priority/w_detour" value="$(arg priority_w_detour)"/>
+    <param name="priority/accessibility_radius" value="$(arg priority_accessibility_radius)"/>
+    <param name="priority/retreat_distance" value="$(arg priority_retreat_distance)"/>
+    <param name="priority/detour_conflict_radius" value="$(arg priority_detour_conflict_radius)"/>
+    <param name="priority/interaction_distance" value="$(arg priority_interaction_distance)"/>
+    <param name="priority/lateral_sidestep_length" value="$(arg priority_lateral_sidestep_length)"/>
+    <param name="priority/forward_lookahead_distance" value="$(arg priority_forward_lookahead_distance)"/>
+    <param name="priority/max_step_motion_length" value="$(arg priority_max_step_motion_length)"/>
+    <param name="priority/max_consecutive_qp_failures" value="$(arg priority_max_consecutive_qp_failures)"/>
+
+    <param name="world/z_2d" value="$(arg agent_z)"/>
+    <param name="multisim/time_step" value="$(arg time_step)"/>
+    <param name="multisim/max_planner_iteration" value="$(arg max_planner_iteration)"/>
+    <param name="traj/dt" value="$(arg time_step)"/>
+    <param name="grid/resolution" value="$(arg cell_size)"/>
+    <param name="plan/goal_threshold" value="$(arg goal_threshold)"/>
+    <param name="opt/control_input_weight" value="$(arg control_input_weight)"/>
+    <param name="opt/terminal_weight" value="$(arg terminal_weight)"/>
+  </group>
+</launch>
