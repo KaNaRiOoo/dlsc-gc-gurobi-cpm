@@ -2,6 +2,8 @@
 
 本项目是在原始 **DLSC-GC（Decentralized Linear Safe Corridor with Goal Convergence）** 多智能体轨迹规划项目基础上进行的改进版本。当前工作的主要改动是加入并完善 **CPM 优先级机制**，用于多智能体在拥挤、狭窄及容易发生阻塞的环境中进行优先级协调，并保留 `distance` 优先级作为对照方案。
 
+> 原始规划器来自 [qwerty35/dlsc_gc_planner](https://github.com/qwerty35/dlsc_gc_planner)，原作者版权声明见 [MIT 许可证](dlsc_gc_gurobi/dlsc_gc_planner/LICENSE)。本仓库是独立维护的 Gurobi 与 CPM 改进版。第三方组件的许可范围见[第三方声明](THIRD_PARTY_NOTICES.md)。
+
 > 本仓库是源码快照，仅包含核心算法、ROS 工程文件、任务配置和必要脚本。实验日志以及 CSV、GIF、Excel、PDF 等生成文件未上传。
 
 ## 项目内容
@@ -219,8 +221,12 @@ source ~/catkin_ws/devel/setup.bash
 rviz -d "$(rospack find dlsc_gc_planner)/launch/rviz_config/multi_config.rviz"
 ```
 
-## 上游项目与说明
+## 上游项目与引用
 
-本项目基于 DLSC-GC 项目进行二次开发，原方法对应论文 *Decentralized Trajectory Planning for Quadrotor Swarm in Cluttered Environments with Goal Convergence Guarantee*。本仓库中的新增工作主要围绕优先级策略，尤其是 CPM 机制及其相关仿真和实验流程。
+原始 DLSC-GC 算法与规划器来自 [Jungwon Park 团队的实现](https://github.com/qwerty35/dlsc_gc_planner)。使用原方法开展研究时，请引用原论文：
 
-若使用或扩展本项目，请同时尊重上游项目的作者署名、论文引用和许可证要求。
+Jungwon Park, Yunwoo Lee, Inkyu Jang, H. Jin Kim. [Decentralized Trajectory Planning for Quadrotor Swarm in Cluttered Environments with Goal Convergence Guarantee](https://doi.org/10.1177/02783649241312352). *The International Journal of Robotics Research*.
+
+本版本将轨迹和目标优化器适配到 Gurobi，引入 CPM 优先级并保留距离优先级作为对照，增加了迷宫场景生成、Monte Carlo 实验和结果分析脚本。请在报告实验时注明使用的策略、参数和提交版本，以区分本实现与上游结果。
+
+原规划器的版权声明为 **Copyright (c) 2021 Jungwon Park**。原始 [MIT 许可全文](dlsc_gc_gurobi/dlsc_gc_planner/LICENSE) 保留在规划器目录中。消息包来自 [qwerty35/dlsc_gc_msgs](https://github.com/qwerty35/dlsc_gc_msgs)。各组件分别适用其许可条款，详见[第三方声明](THIRD_PARTY_NOTICES.md)。

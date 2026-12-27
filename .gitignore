@@ -19,3 +19,13 @@
 .agents/
 .codex/
 .flatpak-builder/
+
+# Local Gurobi credentials and solver diagnostics
+*.lic
+.env
+.env.*
+*.pem
+*.key
+gurobi.log
+*.ilp
+*.mps

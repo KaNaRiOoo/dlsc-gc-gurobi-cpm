@@ -1,54 +1,20 @@
-# dlsc_gc_planner
+# dlsc_gc_planner (Gurobi and CPM)
 
-This package presents the source code of "Decentralized Trajectory Planning for Quadrotor Swarm in Cluttered Environments with Goal Convergence Guarantee".
+This independent adaptation of [qwerty35/dlsc_gc_planner](https://github.com/qwerty35/dlsc_gc_planner) uses Gurobi for trajectory and goal optimization. It adds CPM priority, a distance baseline and scripts for maze and scalability experiments.
+
+Original planner: Copyright (c) 2021 Jungwon Park. See the [original MIT license](LICENSE) and [third-party notices](../../THIRD_PARTY_NOTICES.md).
+
+Original paper: [Decentralized Trajectory Planning for Quadrotor Swarm in Cluttered Environments with Goal Convergence Guarantee](https://doi.org/10.1177/02783649241312352).
 
 - **Authors:** Jungwon Park ([LARS](https://lars.seoultech.ac.kr/), SeoulTech), Yunwoo Lee, Inkyu Jang, and H. Jin Kim ([LARR](http://larr.snu.ac.kr/), Seoul National University)
 - **Paper:** [IJRR](https://journals.sagepub.com/doi/full/10.1177/02783649241312352)
 - **Video:** [Youtube](https://youtu.be/AH_L9LO-arU?si=Xp28KLiMbtH0aS3a)
 
-
-<img src="images/thumbnail1.gif" alt="alt text" width="45%"/> <img src="images/thumbnail2.gif" alt="alt text" width="45%"/>
-
-
 ## 1. Install
-This work is implemented based on C++17. Tested in the ROS Melodic, Ubuntu 18.04
 
-(1) Install ROS Melodic for Ubuntu 18.04 or ROS Noetic for Ubuntu 20.04 (See http://wiki.ros.org/ROS/Installation, desktop-full version is recommended)
+Follow the [repository build and run guide](../../README.md) for ROS Noetic, catkin, C++17 and CMake 3.16+. Install Gurobi separately, configure a valid license and set `GUROBI_HOME`. This build links `gurobi_c++` and `gurobi130`. The upstream CPLEX instructions do not apply to this version.
 
-(2) Install CPLEX (https://www.ibm.com/products/ilog-cplex-optimization-studio)
-
-(3) Set ROS distro
-
-- ROS Melodic
-```
-export ROS_DISTRO=melodic
-```
-- ROS Noetic
-```
-export ROS_DISTRO=noetic
-```
-
-(4) Install dependancies and clone packages
-```
-sudo apt-get install ros-$ROS_DISTRO-octomap
-sudo apt-get install ros-$ROS_DISTRO-octomap-*
-sudo apt-get install ros-$ROS_DISTRO-dynamic-edt-3d
-cd ~/catkin_ws/src
-git clone https://github.com/qwerty35/dlsc_gc_msgs.git
-git clone https://github.com/qwerty35/dlsc_gc_planner.git
-```
-
-(5) Before building packages, check CMAKELIST that CPLEX_PREFIX_DIR is indicating the intallation location. For instance, if CPLEX is installed in ```/opt/ibm/ILOG/CPLEX_Studio2211```, then CPLEX_PREFIX_DIR should be:
-```
-set(CPLEX_PREFIX_DIR /opt/ibm/ILOG/CPLEX_Studio2211)
-```
-
-(6) Build packages
-```
-cd ~/catkin_ws
-catkin_make
-source ~/catkin_ws/devel/setup.bash
-```
+For a first run, use `roslaunch dlsc_gc_planner simulation_square_scalability_maze.launch priority_model:=cpm`. Some legacy demos below need CSV maps that are omitted from this snapshot.
 
 ## 2. Demo
 - Run single mission
